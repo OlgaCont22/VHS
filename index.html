@@ -45,7 +45,7 @@ position: relative;
 overflow: visible;
 }
 .container {
-background-image: url('./images/BGMod.jpg');
+background-image: url('./images/BGModNY.jpg');
 background-size: auto;
 background-repeat: no-repeat;
 background-position: center 2px;
@@ -173,6 +173,27 @@ pointer-events: none;
 #spider { z-index: 13; }
 #mothFly { z-index: 18; }
 #posterDust { z-index: 22; }
+#garlandLight {
+position: absolute;
+top: 0;
+left: 0;
+width: 1265px;
+height: 550px;
+pointer-events: none;
+z-index: 90;
+mix-blend-mode: color-dodge;
+transition: opacity 0.4s ease;
+}
+#garland {
+position: absolute;
+top: 0;
+left: 0;
+width: 1265px;
+height: 550px;
+pointer-events: none;
+z-index: 100;
+transition: opacity 0.4s ease;
+}
 #ceilingLight {
 position: absolute;
 top: 0;
@@ -315,6 +336,8 @@ background-image: url('https://i127.ic.org/big/2026/0615/f9/305455d4898d3ee3df87
 <div class="overlay-container" id="overlayContainer">
 <img src="./images/lightsMod.png" class="overlay-image" id="overlayImage" alt="Overlay">
 </div>
+<canvas id="garlandLight"></canvas>
+<canvas id="garland"></canvas>
 <script>
 const LAYOUT = { CONTAINER_W: 1265, CONTAINER_H: 550, POSTER_DEFAULT_W: 300, POSTER_ASPECT_RATIO: 420 / 300, EXPAND_OFFSET_Y: -10, EXPAND_SCALE_START: 0.2, EXPAND_CENTER_TARGET_X: 1200 };
 const GRID = { CASSETTE_W: 28, CASSETTE_H: 192, COLS: 36, ROWS: 3, GAP_X: 6, GAP_Y: 10, EXTRA_ROW2_OFFSET: 5, EXTRA_ROW3_OFFSET: 13, GLOBAL_OFFSET_X: 6, SKIP_AFTER: 18 };
@@ -329,12 +352,14 @@ const cassettes = [
 { cassette: './images/wervolf_VHS.jpg', poster: './images/wervolf_cover.jpg', desc: '1997. УЖАСЫ, КОМЕДИЯ. Трое парней путешествуют по Европе в поисках приключений. Они находят их в Париже, когда однажды ночью предотвращают самоубийство молодой девушки.' },
 { cassette: './images/stalk_vhs.jpg', poster: './images/stalk_poster.jpg', desc: '2023. ТРИЛЛЕР, БОЕВИК, КРИМИНАЛ. В сельской местности штата Орегон девушка спасается бегством от разъярённого мужчины с ружьём.' },
 { cassette: './images/pochka_vhs.JPG', poster: './images/pochka_poster.jpg', desc: '2026. ДРАМА, КОМЕДИЯ. Коррумпированная инспектор пожарной службы узнает, что смертельно больна, и ей срочно нужна почка для пересадки. Столкнувшись с отказом презирающих её родственников, она пускается во все тяжкие и использует любые незаконные способы, чтобы выжить.' },
+{ cassette: './images/santa_vhs.jpg', poster: './images/santa_poster.jpg', desc: '2003. КОМЕДИЯ, КРИМИНАЛ. Циничный грабитель под видом Санты готовит очередное ограбление под Рождество, но его планы меняет дружба с наивным одиноким мальчиком.' },
 { cassette: './images/machete_vhs.jpg', poster: './images/machete_poster.jpg', desc: '2010. БОЕВИК, КОМЕДИЯ, КРИМИНАЛ. Вооруженный холодным оружием коп жестоко мстит за семью. Первая главная роль харизматичного Дэнни Трехо.' },
 { cassette: './images/cycle_vhs.JPG', poster: './images/cycle_poster.jpg', desc: '2026. УЖАСЫ, ТРИЛЛЕР. Расследование жестокого убийства оборачивается для антрополога Мэг Гарланд шокирующим открытием — среди улик она находит останки отца, исчезнувшего 40 лет назад. Пытаясь разобраться в происходящем, Мэг погружается в пучину паранормального кошмара.' },
 { cassette: './images/longlegs_vhs.jpg', poster: './images/longlegs_poster.jpg', desc: '2023. ТРИЛЛЕР, УЖАСЫ, ДЕТЕКТИВ. Сотрудница ФБР с необычным даром идет по следу маньяка-сатаниста.' },
+{ cassette: './images/face_vhs.JPG', poster: './images/face_poster.JPG', desc: '2026. ФАНТАСТИКА, БОДИ-ХОРРОР, ДРАМА. Изуродованный мафией актёр соглашается на экспериментальное лечение, но из-за ошибки его тело превращается в податливую глиняную массу, а сам он встаёт на путь мести.' },
 { cassette: './images/13sins_vhs.jpg', poster: './images/13sins_poster.jpg', desc: '2013. ТРИЛЛЕР, УЖАСЫ. Чтобы зарабoтать, неудачник соглашается выполнить 13 странных заданий.' },
 { cassette: './images/claust_vhs.jpg', poster: './images/claust_poster.jpg', desc: '2021. УЖАСЫ, ТРИЛЛЕР. Безобидный квест в зловещем бункере оборачивается кошмаром для наивных участников.' },
-{ cassette: './images/body_vhs.jpg', poster: './images/body_poster.jpg', desc: '1986. ДРАМА, ПРИКЛЮЧЕНИЯ. 1950-е. Лето подходит к концу. Четверо друзей-подростков отправляются посмотреть на труп.' },
+{ cassette: './images/body_vhs.jpg', poster: './images/body_poster.jpg', desc: '1986. ДРАМА, ПРИКЛЮЧЕНИЯ. Четверо двенадцатилетних друзей отправляются в поход вдоль железной дороги на поиски тела пропавшего мальчика, и это путешествие становится для них главным уроком взросления, дружбы и прощания с детством.' },
 { cassette: './images/rabbit_vhs.jpg', poster: './images/rabbit_poster.jpg', desc: '2011. БОЕВИК. КРИМИНАЛ. ДРАМА. Скромный учитель вступает в тайный отряд мстителей.' },
 { cassette: './images/colombo_vhs.jpg', poster: './images/colombo_poster.jpg', desc: '2 СЕЗОН 5 СЕРИЯ' },
 { cassette: './images/porn_vhs.jpg', poster: './images/porn_poster.jpg', desc: 'ДОКУМЕНТАЛЬНЫЙ. Альманах короткометражек, записанный поверх мультфильма "Аладдин".' },
@@ -342,8 +367,11 @@ const cassettes = [
 { cassette: './images/repl_vhs.jpg', poster: './images/repl_poster.jpg', desc: '2024. ДРАМА, ФАНТАСТИКА. Один из двух братьев-учёных, разрабатывающих технологию цифрового бессмертия, тайно создаёт ИИ-копию сознания жены своего брата и убеждает виртуального двойника в том, что именно он является её законным мужем.' },
 { cassette: './images/dark_vhs.jpg', poster: './images/dark_poster.jpg', desc: '1992. УЖАСЫ, ТРИЛЛЕР, ДЕТЕКТИВ. Успешный писатель решается на символические похороны своего жестокого литературного псевдонима, после чего вымышленный двойник материализуется и начинает кровавую охоту на всех, кто причастен к его "смерти".' },
 { cassette: './images/fear_vhs.jpg', poster: './images/fear_poster.jpg', desc: '1991. ТРИЛЛЕP, ДРАМА, КРИМИНАЛ. Макс Кейди выходит из тюрьмы после долгого срока и начинает изощрённый психологический террор против своего бывшего адвоката и его семьи, мстя за то, что тот намеренно скрыл важные улики на суде.' },
+{ cassette: './images/family_vhs.jpg', poster: './images/family_poster.jpg', desc: '2000. ФЭНТЕЗИ, МЕЛОДРАМА, КОМЕДИЯ. Богатый холостяк в Сочельник просыпается в альтернативной реальности, где он обычный продавец, женатый на своей бывшей возлюбленной и воспитывающий с ней двоих детей.' },
 { cassette: './images/kings_vhs.jpg', poster: './images/kings_poster.jpg', desc: '2008. БОЕВИК, ТРИЛЛЕР, КРИМИНАЛ. Детектив лос-анджелесской полиции, привыкший жестоко вершить правосудие в обход закона, оказывается под подозрением в убийстве бывшего напарника.' },
+{ cassette: './images/alone_vhs.jpg', poster: './images/alone_poster.jpg', desc: '1990. КОМЕДИЯ. Мальчик издевается и увечит грабителей.' },
 { cassette: './images/book_vhs2.JPG', poster: './images/book_poster.JPG', desc: '2018. КОМЕДИЯ, ДРАМА. Грубоватый вышибала нанимается водителем к утончённому темнокожему пианисту для гастролей по югу США 1960-х годов. Сталкиваясь с расизмом и трудностями в дороге, двое совершенно разных людей постепенно становятся настоящими друзьями.' },
+{ cassette: './images/koyot_vhs.jpg', poster: './images/koyot_poster.jpg', desc: '2026. КОМЕДИЯ, ФЭНТЕЗИ. В мире, где мультяшки живут бок о бок с людьми, уставший от вечных увечий и неудач койот нанимает неудачливого адвоката, чтобы подать в суд на могущественную корпорацию, продававшую ему бракованные изобретения.' },
 { cassette: './images/zlo_vhs.jpg', poster: './images/zlo_poster.JPG', desc: '2026. УЖАСЫ. Несколько зловещих историй объединены темой смертоносного звука: от радиочастот, сводящих людей с ума, до жутких музыкальных ритуалов, вызывающих монстров. ' },
 { cassette: './images/run_vhs.jpg', poster: './images/run_poster.jpg', desc: '2026. БОЕВИК, ТРИЛЛЕР, ДРАМА. Успешная лондонская адвокатесса во время утренней пробежки узнаёт об похищении сына и вынуждена без остановки мчаться через весь город, выполняя безумные приказы телефонного шантажиста, чтобы спасти ребёнка.' },
 { cassette: './images/hour_vhs.jpg', poster: './images/hour_poster.jpg', desc: '2003. ФАНТАСТИКА, БОЕВИК, ТРИЛЛЕР. Айтишник раскрывает тайны корпорации, которая стерла ему память.' },
@@ -356,7 +384,9 @@ const cassettes = [
 { cassette: './images/unnamed_vhs.png', poster: './images/unnamed_poster.png', posterWidth: 250, desc: 'Странная кассета без обложки и с написанным от руки предупреждением.' },
 { cassette: './images/fame_vhs.jpg', poster: './images/fame_poster.jpg', desc: '2026. КОМЕДИЯ, ДРАМА. Пожилой почтальон неожиданно обретает славу, когда компания богатой молодёжи случайно находит его старые юношеские стихи. Позднее признание возвращает писателю вдохновение, но социальные различия разрушают его отношения с новыми поклонниками.' },
 { cassette: './images/gram_vhs.JPG', poster: './images/gram_poster.jpg', desc: '2026. БОЕВИК, ДРАМА, КРИМИНАЛ. Ради возвращения к дочери отец-одиночка соглашается тайно перевезти золото начальника тюрьмы через дикие леса, где ему приходится выживать среди жадных подельников и суровой природы.' },
+{ cassette: './images/amaz_vhs.jpg', poster: './images/amaz_poster.jpg', desc: '2026. УЖАСЫ. Группа врачей отправляется с гуманитарной миссией в глухие амазонские джунгли, но вскоре находит разорённую деревню и вынуждена бороться за выживание, столкнувшись с разбуженной древней гигантской чёрной змеёй из местных преданий.' },
 { cassette: './images/hand_vhs.jpg', poster: './images/hand_poster.JPG', desc: '1999. УЖАСЫ. В канун Хэллоуина ленивый подросток-бездельник с ужасом обнаруживает, что его собственная правая рука обрела злой разум и начала убивать людей. Парню приходится вступить в отчаянную борьбу со взбесившейся конечностью, чтобы спасти своих друзей и девушку, которая ему нравится.' },
+{ cassette: './images/blade_vhs.JPG', poster: './images/blade_poster.jpg', desc: '2026. ФАНТАСТИКА, БОЕВИК. В Лос-Анджелесе будущего, где власть перешла к репликантам, вынужденная скрываться беглянка и доживающая последние дни репликант-детектив объединяются, чтобы раскрыть заговор, способный погубить весь город.' },
 { cassette: './images/ken_vhs.JPG', poster: './images/ken_poster.jpg', desc: '2023. ТРИЛЛЕР, КРИМИНАЛ. Ночной таксист соглашается возить эскортницу по адресам в течение всей смены. Обычная поездка быстро превращается в смертельно опасную игру на выживание, где каждый скрывает свои истинные и жуткие мотивы.' },
 { cassette: './images/ya_vhs.JPG', poster: './images/ya_poster.jpg', desc: '2018. КОМЕДИЯ. Аня, склонная к полноте любительница вкусной еды, тяжело переживает расставание со своим молодым человеком, которого не устроила её фигура. Чтобы вернуть возлюбленного и обрести уверенность в себе, она решает кардинально изменить образ жизни и похудеть.' },
 { cassette: './images/master_vhs.jpg', poster: './images/master_poster.jpg', desc: '2005. ТРИЛЛЕР, ДРАМА, МИСТИКА. Москву 1930-х годов посещает Сатана со своей свитой.' },
@@ -371,6 +401,8 @@ const cassettes = [
 { cassette: './images/9_vhs.jpg', poster: './images/9_poster.jpg', desc: '2009. ФАНТАСТИКА, ТРИЛЛЕР, БОЕВИК. Инопланетные беженцы годами выживают в изолированных городских трущобах, сталкиваясь с жестокостью и принудительным выселением со стороны людей. Всё меняется, когда обычный чиновник подхватывает внеземной вирус и превращается в единственную зацепку для раскрытия тайн чужаков.' },
 { cassette: './images/deal_vhs.JPG', poster: './images/deal_poster2.JPG', desc: '2026. ТРИЛЛЕР, КРИМИНАЛ. Зажатый в угол федералами криминальный авторитет планирует инсценировать собственную смерть ради 30 миллионов долларов страховки, не подозревая, что его жена замышляет убить его по-настоящему.' },
 { cassette: './images/train_vhs.JPG', poster: './images/train_poster.JPG', desc: '2025. ДРАМА. История о простом рабочем Роберте Грейниере, который теряет жену и дочь в страшном лесном пожаре на американском Северо-Западе начала XX века. Оставшись в одиночестве среди дикой природы, он ищет утешение в тяжелом труде, пока вокруг него стремительно меняется и уходит в прошлое целая эпоха.' },
+{ cassette: './images/most_vhs.jpg', poster: './images/most_poster.jpg', desc: '2026. УЖАСЫ. Брат и сестра устраиваются на масштабную стройку моста, чтобы расследовать таинственную гибель отца, но вместо обычного несчастного случая сталкиваются с мрачными ритуалами жертвоприношений и пробудившейся на объекте зловещей сущностью.' },
+{ cassette: './images/mom_vhs.JPG', poster: './images/mom_poster.JPG', desc: '2026. УЖАСЫ. В доме появляется жуткое существо в облике матери, которое пытается занять её место и подчинить себе волю маленькой дочери.' },
 ];
 const DESC_DELAY = 500;
 let descTimer = null;
@@ -468,7 +500,7 @@ el.classList.add('visible');
 }
 
 function preloadImages() {
-const baseUrls = ['./images/BGMod.jpg', './images/lightsMod.png', './images/catModGif.gif', './images/off.PNG', './images/on.png'];
+const baseUrls = ['./images/BGModNY.jpg', './images/lightsMod.png', './images/catModGif.gif', './images/off.PNG', './images/on.png'];
 const urls = [...baseUrls, ...cassettes.flatMap(c => [c.cassette, c.poster])];
 return new Promise((resolve) => {
 let loaded = 0;
@@ -516,6 +548,7 @@ setupVcrGlow();
 setupCeilingLight();
 setupDraft();
 scheduleFlicker();
+setupGarland();
 }
 
 function gridSlot(i) {
@@ -531,10 +564,20 @@ return { left, top };
 function positionOverlayContainer() {
 const scene = document.getElementById('scene');
 const overlay = document.getElementById('overlayContainer');
+const garland = document.getElementById('garland');
+const garlandLight = document.getElementById('garlandLight');
 if (!scene || !overlay) return;
 const rect = scene.getBoundingClientRect();
 overlay.style.left = rect.left + 'px';
 overlay.style.top = rect.top + 'px';
+if (garland) {
+garland.style.left = rect.left + 'px';
+garland.style.top = rect.top + 'px';
+}
+if (garlandLight) {
+garlandLight.style.left = rect.left + 'px';
+garlandLight.style.top = rect.top + 'px';
+}
 }
 
 function createCassettes() {
@@ -1192,7 +1235,7 @@ g.animate(frames, { duration, easing: 'ease-in-out' });
 });
 }
 
-const BEAMS_ENABLED = true, BEAM_COUNT = [4, 6], BEAM_ANGLE = 10, BEAM_LENGTH = [260, 480], BEAM_WIDTH = [3, 7], BEAM_ALPHA = 0.13, BEAM_BLUR = 2, BEAM_GLOW_WIDTH = 5, BEAM_COLOR = '255, 205, 140', BEAM_POSTER_DIM = 0.5, BEAM_MOTES = 70;
+const BEAMS_ENABLED = false, BEAM_COUNT = [4, 6], BEAM_ANGLE = 10, BEAM_LENGTH = [260, 480], BEAM_WIDTH = [3, 7], BEAM_ALPHA = 0.13, BEAM_BLUR = 2, BEAM_GLOW_WIDTH = 5, BEAM_COLOR = '255, 205, 140', BEAM_POSTER_DIM = 0.5, BEAM_MOTES = 70;
 const STEPS_ENABLED = true, STEPS_GAP = [20000, 50000], STEPS_CHANCE = 0.6, STEPS_COUNT = [5, 9], STEP_INTERVAL = 550, STEP_STRIDE = 110, STEP_DUST = 10;
 const ceiling = { ctx: null, beams: [], motes: [], sift: [], mix: 0, cleared: false, walker: null, stepsTimer: 0 };
 function setupCeilingLight() {
@@ -1310,7 +1353,7 @@ const baseBrightness = state.isLightOn ? 1 : 0.15; scene.style.transition = 'non
 function step() {
 if (generation !== state.flickerGeneration) return;
 const elapsed = performance.now() - startTime;
-if (elapsed >= duration) { scene.style.filter = `brightness(${baseBrightness})`; scene.style.transition = ''; return; }
+if (elapsed >= duration) { scene.style.filter = `brightness(${baseBrightness})`; scene.style.transition = ''; garlandPower.level = 1; return; }
 const level = FLICKER_BRIGHTNESS_LEVELS[Math.floor(Math.random() * FLICKER_BRIGHTNESS_LEVELS.length)];
 scene.style.filter = `brightness(${level})`;
 setTimeout(step, FLICKER_MIN_GAP + Math.random() * (FLICKER_MAX_GAP - FLICKER_MIN_GAP));
@@ -1332,6 +1375,7 @@ const overlayImage = document.getElementById('overlayImage');
 playSwitchSound();
 if (state.isLightOn) {
 state.flickerGeneration++; stopFlickerSounds();
+garlandPower.level = 1;
 scene.style.transition = ''; scene.style.filter = 'brightness(0.15)';
 lightSwitch.src = LIGHT_SWITCH_SRC.off; overlayImage.style.opacity = '1';
 state.isLightOn = false;
@@ -1485,32 +1529,27 @@ mothFly.prevY = y;
 mothFly.x = x;
 mothFly.y = y;
 } else {
-    // === ОБНОВЛЁННАЯ ЛОГИКА ПОБЕГА С ВИЛЯНИЕМ ===
-    mothFly.wigglePhase += dt * 5; // Чуть быстрее виляем в панике
+    mothFly.wigglePhase += dt * 5; 
 
-    // Нормализуем вектор скорости для получения перпендикуляра
     const speed = Math.hypot(mothFly.fleeVx, mothFly.fleeVy) || 1;
     const perpX = -mothFly.fleeVy / speed;
     const perpY = mothFly.fleeVx / speed;
 
-    // Виляние, аналогичное обычному полёту, но преобразованное в поперечное смещение
     const wiggle = Math.sin(mothFly.wigglePhase * 1.5) * 15 + Math.sin(mothFly.wigglePhase * 2.8) * 8;
     
-    // Добавляем поперечное смещение к скорости (умножаем на dt для плавности и на коэффициент для заметности)
     const wiggleOffsetX = perpX * wiggle * dt * 4;
     const wiggleOffsetY = perpY * wiggle * dt * 4;
 
     mothFly.x += mothFly.fleeVx * dt + wiggleOffsetX;
     mothFly.y += mothFly.fleeVy * dt + wiggleOffsetY;
 
-    // Обновляем heading для отрисовки, чтобы мотылёк поворачивался в сторону виляния
     const currentVx = mothFly.fleeVx + perpX * wiggle * 4;
     const currentVy = mothFly.fleeVy + perpY * wiggle * 4;
     if (Math.hypot(currentVx, currentVy) > 0.5) {
         const target = Math.atan2(currentVy, currentVx) + Math.PI / 2;
         let diff = target - mothFly.heading;
         diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-        mothFly.heading += diff * Math.min(1, dt * 8); // Чуть быстрее поворачивается в панике
+        mothFly.heading += diff * Math.min(1, dt * 8); 
     }
 
     if (mothFly.x < -150 || mothFly.x > LAYOUT.CONTAINER_W + 150 ||
@@ -1612,6 +1651,211 @@ ctx.stroke();
 ctx.restore();
 }
 
+// ========== НОВОГОДНЯЯ ГИРЛЯНДА ==========
+const GARLAND_ENABLED = true;
+const garlandPower = { level: 1 };
+
+const GARLAND_POOL_RADIUS = 150;
+const GARLAND_POOL_STRENGTH = 215;
+function makePoolSprite(R, gray) {
+  const c = document.createElement('canvas');
+  c.width = c.height = R * 2;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(R, R, 0, R, R, R);
+  g.addColorStop(0.2, `rgba(${gray},${gray},${gray},0.95)`);
+  g.addColorStop(0.5, `rgba(${gray},${gray},${gray},0.2)`);
+  g.addColorStop(0.9, `rgba(${gray},${gray},${gray},0)`);
+  x.fillStyle = g;
+  x.fillRect(0, 0, R * 2, R * 2);
+  return c;
+}
+
+function setGarlandOpacity(v) {
+  const g = document.getElementById('garland');
+  const gl = document.getElementById('garlandLight');
+  if (g) g.style.opacity = v;
+  if (gl) gl.style.opacity = v;
+}
+
+const GARLAND_STRANDS = [
+  { startX: 0, startY: 2,  endX: 450,  endY: 2, sag: 15,  bulbs: 15 },
+  { startX: 450,  startY: 2, endX: 990,  endY: 2, sag: 16, bulbs: 18 },
+  { startX: 990,  startY: 2, endX: 1285, endY: 2, sag: 12,  bulbs: 10 },
+  { startX: 1132,  startY: 500, endX: 1168, endY: 480, sag: 5,  bulbs: 2 },
+  { startX: 1175,  startY: 482, endX: 1215, endY: 530, sag: 6,  bulbs: 2 },
+  { startX: 1230,  startY: 475, endX: 1270, endY: 550, sag: 6,  bulbs: 3 },
+  { startX: 0,  startY: 490, endX: 70, endY: 520, sag: 6,  bulbs: 3 },
+  { startX: 136,  startY: 480, endX: 200, endY: 520, sag: 6,  bulbs: 3 },
+  { startX: 245,  startY: 509, endX: 325, endY: 500, sag: 6,  bulbs: 3 },
+];
+
+function hslToRgb(h, s, l) {
+  h = (((h % 360) + 360) % 360) / 360;
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const hue2rgb = (pp, qq, t) => {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return pp + (qq - pp) * 6 * t;
+    if (t < 1 / 2) return qq;
+    if (t < 2 / 3) return pp + (qq - pp) * (2 / 3 - t) * 6;
+    return pp;
+  };
+  return {
+    r: Math.round(255 * hue2rgb(p, q, h + 1 / 3)),
+    g: Math.round(255 * hue2rgb(p, q, h)),
+    b: Math.round(255 * hue2rgb(p, q, h - 1 / 3)),
+  };
+}
+
+function setupGarland() {
+  if (!GARLAND_ENABLED) return;
+  const canvas = document.getElementById('garland');
+  if (!canvas || !canvas.getContext) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = LAYOUT.CONTAINER_W, H = LAYOUT.CONTAINER_H;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const lightCanvas = document.getElementById('garlandLight');
+  let lctx = null;
+  if (lightCanvas && lightCanvas.getContext) {
+    lightCanvas.width = Math.round(W * dpr);
+    lightCanvas.height = Math.round(H * dpr);
+    lctx = lightCanvas.getContext('2d');
+    lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  const POOL_R = GARLAND_POOL_RADIUS;
+  const poolSprite = makePoolSprite(POOL_R, GARLAND_POOL_STRENGTH);
+  let lightMix = state.isLightOn ? 0 : 1;
+  let lightCleared = false;
+
+  const strands = GARLAND_STRANDS.map(s => {
+    const bulbs = [];
+    for (let i = 0; i < s.bulbs; i++) {
+      const t = (i + 0.5) / s.bulbs;
+      const x = s.startX + (s.endX - s.startX) * t;
+      const baseY = s.startY + (s.endY - s.startY) * t;
+      const sag = s.sag * Math.sin(t * Math.PI);
+      const y = baseY + sag;
+      bulbs.push({
+        x, y,
+        hue: Math.random() * 360,
+        hueSpeed: 15 + Math.random() * 300,
+        phase: Math.random() * Math.PI * 2,
+        speed: 1.8 + Math.random() * 1.2,
+        baseAlpha: 0.85 + Math.random() * 0.15,
+      });
+    }
+    return { ...s, bulbs };
+  });
+
+  let last = performance.now();
+  const frame = (now) => {
+    requestAnimationFrame(frame);
+    const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05);
+    last = now;
+    const t = now / 1000;
+    const power = garlandPower.level;
+
+    ctx.clearRect(0, 0, W, H);
+
+    if (lctx) {
+      lightMix += ((state.isLightOn ? 0 : 1) - lightMix) * Math.min(1, dt * 4);
+      const a = lightMix * power;
+      if (a < 0.01) {
+        if (!lightCleared) { lctx.clearRect(0, 0, W, H); lightCleared = true; }
+      } else {
+        lightCleared = false;
+        lctx.clearRect(0, 0, W, H);
+        lctx.globalAlpha = a;
+        for (const strand of strands) {
+          for (const bulb of strand.bulbs) {
+            lctx.drawImage(poolSprite, bulb.x - POOL_R, bulb.y - POOL_R);
+          }
+        }
+        lctx.globalAlpha = 1;
+      }
+    }
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const strand of strands) {
+      ctx.strokeStyle = 'rgba(25, 20, 15, 0.95)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      const steps = 60;
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const x = strand.startX + (strand.endX - strand.startX) * u;
+        const baseY = strand.startY + (strand.endY - strand.startY) * u;
+        const sag = strand.sag * Math.sin(u * Math.PI);
+        const y = baseY + sag;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(80, 70, 55, 0.35)';
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+    }
+
+    for (const strand of strands) {
+      for (const bulb of strand.bulbs) {
+        const rgb = hslToRgb(bulb.hue + t * bulb.hueSpeed, 1, 0.55);
+        const intensity = bulb.baseAlpha;
+        if (intensity > 0.02) {
+          ctx.globalCompositeOperation = 'lighter';
+
+          const outerR = 45;
+          const outer = ctx.createRadialGradient(bulb.x, bulb.y, 0, bulb.x, bulb.y, outerR);
+          outer.addColorStop(0, `rgba(${rgb.r},${rgb.g},${rgb.b},${(0.6 * intensity).toFixed(3)})`);
+          outer.addColorStop(0.35, `rgba(${rgb.r},${rgb.g},${rgb.b},${(0.3 * intensity).toFixed(3)})`);
+          outer.addColorStop(0.7, `rgba(${rgb.r},${rgb.g},${rgb.b},${(0.1 * intensity).toFixed(3)})`);
+          outer.addColorStop(1, `rgba(${rgb.r},${rgb.g},${rgb.b},0)`);
+          ctx.fillStyle = outer;
+          ctx.beginPath();
+          ctx.arc(bulb.x, bulb.y, outerR, 0, Math.PI * 2);
+          ctx.fill();
+
+          const innerR = 12;
+          const inner = ctx.createRadialGradient(bulb.x, bulb.y, 0, bulb.x, bulb.y, innerR);
+          inner.addColorStop(0, `rgba(255,255,255,${(0.95 * intensity).toFixed(3)})`);
+          inner.addColorStop(0.4, `rgba(255,255,255,${(0.6 * intensity).toFixed(3)})`);
+          inner.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = inner;
+          ctx.beginPath();
+          ctx.arc(bulb.x, bulb.y, innerR, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.globalCompositeOperation = 'source-over';
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+        }
+
+        ctx.fillStyle = 'rgba(18, 16, 14, 0.9)';
+        ctx.beginPath();
+        ctx.arc(bulb.x, bulb.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `rgba(255,255,255,${Math.min(1, intensity).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(bulb.x, bulb.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (intensity > 0.02) {
+          ctx.fillStyle = `rgba(255,255,255,${(0.7 * intensity).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(bulb.x - 1.2, bulb.y - 1.2, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+  };
+  requestAnimationFrame(frame);
+}
 async function initialize() {
 await Promise.all([preloadImages(), preloadAudio()]);
 state.allAssetsLoaded = true;
