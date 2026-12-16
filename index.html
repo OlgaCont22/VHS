@@ -413,7 +413,21 @@ audioEnabled: false, audioElements: null, isLightOn: false, allAssetsLoaded: fal
 currentExpandedPoster: null, isAnimating: false, flickerTimer: null, flickerGeneration: 0,
 preloadedResources: [], brokenAudioCount: 0,
 };
+// Отслеживание направления движения мыши по горизонтали
+let lastGlobalMouseX = 0;
+let mouseMoveDirectionX = 0; // -1 (влево), 1 (вправо), 0 (не определено)
 
+document.addEventListener('mousemove', (e) => {
+    if (lastGlobalMouseX !== 0) {
+        // Порог в 2 пикселя защищает от срабатывания на микродрожание курсора
+        if (e.clientX > lastGlobalMouseX + 2) {
+            mouseMoveDirectionX = 1;
+        } else if (e.clientX < lastGlobalMouseX - 2) {
+            mouseMoveDirectionX = -1;
+        }
+    }
+    lastGlobalMouseX = e.clientX;
+});
 function initAudio() {
 state.audioElements = {
 pickSound1: new Audio(AUDIO_URLS.pickSound1), pickSound2: new Audio(AUDIO_URLS.pickSound2),
@@ -553,14 +567,19 @@ setupGarland();
 }
 
 function gridSlot(i) {
-const row = Math.floor(i / GRID.COLS);
-const colInRow = i % GRID.COLS;
-const col = colInRow >= GRID.SKIP_AFTER ? colInRow + 1 : colInRow;
-const left = col * (GRID.CASSETTE_W + GRID.GAP_X) + GRID.GLOBAL_OFFSET_X;
-let top = row * (GRID.CASSETTE_H + GRID.GAP_Y);
-if (row === 1) top += GRID.EXTRA_ROW2_OFFSET;
-if (row === 2) top += GRID.EXTRA_ROW3_OFFSET;
-return { left, top };
+    const row = Math.floor(i / GRID.COLS);
+    const colInRow = i % GRID.COLS;
+    const col = colInRow >= GRID.SKIP_AFTER ? colInRow + 1 : colInRow;
+    let left = col * (GRID.CASSETTE_W + GRID.GAP_X) + GRID.GLOBAL_OFFSET_X;
+    let top = row * (GRID.CASSETTE_H + GRID.GAP_Y);
+    
+    if (row === 1) {
+        top += GRID.EXTRA_ROW2_OFFSET;
+        left += 3; // Сдвиг второго ряда влево на 3 пикселя (можно заменить на 2)
+    }
+    if (row === 2) top += GRID.EXTRA_ROW3_OFFSET;
+    
+    return { left, top };
 }
 function positionOverlayContainer() {
 const scene = document.getElementById('scene');
@@ -631,16 +650,32 @@ const posterEl = document.getElementById(`poster${index + 1}`);
 handleCassetteClick(cassette, posterEl, cassettes[index].posterWidth || LAYOUT.POSTER_DEFAULT_W);
 }
 function handleContainerMouseEnter(e) {
-const cassette = e.target.closest('.vhs-cassette');
-if (!cassette) return;
-playRandomPickSound();
-const shift = Math.random() > 0.5 ? 4 : -4;
-straightenCassette(cassette, true);
-setCassetteShift(cassette, `translateY(${shift}px)`);
-const canPuff = !TOP_DUST_ENABLED || isCassetteDusty(cassette);
-if (PUFF_ON_HOVER && canPuff && Math.random() < PUFF_HOVER_CHANCE) {
-puffDust(cassetteRectInContainer(cassette), 'hover');
-}
+    const cassette = e.target.closest('.vhs-cassette');
+    if (!cassette) return;
+    playRandomPickSound();
+    
+    const shiftAmount = 2; // Амплитуда сдвига в пикселях
+    let shift = 0;
+    
+    // Определяем направление сдвига на основе последнего движения мыши
+    if (mouseMoveDirectionX === 1) {
+        shift = shiftAmount; // Мышь движется вправо -> сдвиг вправо
+    } else if (mouseMoveDirectionX === -1) {
+        shift = -shiftAmount; // Мышь движется влево -> сдвиг влево
+    } else {
+        // Если направление не определено (например, курсор просто появился на экране без движения), 
+        // используем случайное направление как запасной вариант
+        shift = Math.random() > 0.5 ? shiftAmount : -shiftAmount;
+    }
+    
+    straightenCassette(cassette, true);
+    // Используем translateX для горизонтального движения
+    setCassetteShift(cassette, `translateX(${shift}px)`);
+    
+    const canPuff = !TOP_DUST_ENABLED || isCassetteDusty(cassette);
+    if (PUFF_ON_HOVER && canPuff && Math.random() < PUFF_HOVER_CHANCE) {
+        puffDust(cassetteRectInContainer(cassette), 'hover');
+    }
 }
 function handleContainerMouseLeave(e) {
     const cassette = e.target.closest('.vhs-cassette');
